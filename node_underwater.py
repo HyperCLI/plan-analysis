@@ -22,7 +22,7 @@ from pathlib import Path
 import charts
 
 HERE = Path(__file__).parent
-PRETTY = {"b200_glm53_se": "SE B200 DCP2", "b300_kimi_or": "OR B300 x8"}
+PRETTY = {"b200_glm53_se": "SE B200 DCP2", "oh_b200_dcp8": "OH B200 DCP8"}
 
 def load(model):
     rows = [r for r in csv.DictReader((HERE / "openrouter_rates.csv").open()) if r["model"] == model]

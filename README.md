@@ -8,6 +8,10 @@ marks the underwater region explicitly in red/orange.
 Rates are fetched live from OpenRouter; node prices and throughput come from
 measured Hyper jobs. Dates and assumptions are stated per input.
 
+**Model scope: every graph is GLM.** The plan charts use `glm53-flash`
+(what Solo/Team serve); the node charts use full `glm-5.3`. There are no
+Kimi graphs — the Pro plan and its kimi-k31-pro lane were removed.
+
 ## Scripts
 
 | Script | Calculates | Inputs | Output |
@@ -15,7 +19,7 @@ measured Hyper jobs. Dates and assumptions are stated per input.
 | `fetch_rates.py` | Live per-endpoint pricing for the three relevant models, filtered to ≥1M context | OpenRouter endpoint API | `openrouter_rates.csv`, `openrouter_rates.meta.json` |
 | `plan_vs_openrouter.py` | Solo/Team monthly tokens vs OpenRouter cost and vs our serving cost, swept over TPD usage | CSV + `nodes.json` | `plan_vs_openrouter.png`, table |
 | `serving_cost.py` | Standalone flash-lane cost to serve Free/Solo/Team at 25–100% TPD, with break-even usage | `nodes.json` | table |
-| `node_underwater.py` | B200 GLM-5.3 node vs providers as a function of *their* cache hit rate and *our* utilization (x-axes in percent) | CSV + `nodes.json` | `<node>_hitrate.png`, `<node>_utilization.png`, table |
+| `node_underwater.py` | GLM-5.3 node lane vs providers as a function of *their* cache hit rate and *our* utilization (x-axes in percent). `--node` selects the lane | CSV + `nodes.json` | `<node>_hitrate.png`, `<node>_utilization.png`, table |
 | `cache_vs_api.py` | Live: scrapes a running job's vLLM counters, finds the cache-hit break-even vs one API | a live job ID | table |
 | `compare_rates.py` | Live: cumulative counters off a running job → effective $/1M in/out | a live job ID | table |
 | `charts.py` | Matplotlib rendering shared by the chart scripts (shading, labels, percent axes) | computed arrays | PNGs |
@@ -56,7 +60,9 @@ Fetched Dec 17 2026; re-run `fetch_rates.py` to refresh.
 - `nodes.flash_rtx4`: $7.87/hr (rtxpro6000 ×4, Hyper spot fi, Dec 17). Decode
   310 tok/s is the measured C4 median from the Nov 11 runtime comparison;
   fresh-prefill 3,000 tok/s is **assumed** (unmeasured).
-- `nodes.b300_kimi_or`: $67.68/hr list; no measured serving run.
+- `nodes.oh_b200_dcp8`: $83.44/hr (Hyper spot us-east-2 paid rate,
+  Dec 16). Measured on job d49fde6c: 26.06M KV tokens, ~1,000 tok/s peak
+  decode, same agent workload shape.
 
 ## Workload model
 
@@ -109,24 +115,26 @@ plan's daily token budget actually used (0–130%).
 **`<node>_hitrate.png`** — x = the API provider's cache hit rate (0–100%), y = $/hr
 for our measured 145M-in/748K-out workload. Black = our node; provider
 curves fall as their cache warms. Shaded where a provider is cheaper than
-the node:
+the node. The vertical marker is our measured 97%.
 
-- vs the official Z.ai API: **never** underwater — Z.ai bottoms at ~$41/hr
-  at a perfect cache, above our $37.12.
-- vs Pearl Research (cheapest): underwater once their hit rate exceeds
-  **54%**.
-- vs Wafer (median): underwater at **every** hit rate.
-
-The vertical marker is our measured 97%: at real-world hit rates we beat
-the official API but lose to the cheap reseller band.
+- **SE B200 DCP2 ($37.12/hr)**: vs the official Z.ai API **never** underwater
+  — Z.ai bottoms at ~$41/hr at a perfect cache. vs Pearl Research
+  (cheapest): underwater past **54%** hit rate. vs Wafer (median):
+  underwater at **every** hit rate. At 97% we beat the official API and
+  lose to the cheap reseller band.
+- **OH B200 DCP8 ($83.44/hr)**: the official line crosses below the node at
+  **75%** hit rate. At our 97% the whole band is shaded — Ohio is underwater
+  against *every* provider, including the official API.
 
 **`<node>_utilization.png`** — x = our node's utilization (0–100%), y = $/1M blended
 tokens. Our cost per token falls as the node fills; API $/1M is flat.
 Shaded where we exceed the official API:
 
-- to match Z.ai's $0.315/1M the node must run at **81% utilization**;
-- to match Pearl's $0.052/1M would need **494% utilization — impossible**
-  on this hardware at this price.
+- **SE B200 DCP2**: to match Z.ai's $0.315/1M the node must run at
+  **81% utilization**; to match Pearl's $0.052/1M would need 494% —
+  impossible. Ours at 100%: $0.255/1M.
+- **OH B200 DCP8**: $0.572/1M at 100% utilization — above the official API
+  at *any* utilization (182% needed). Never competitive.
 
 ## Findings
 
@@ -135,10 +143,14 @@ Shaded where we exceed the official API:
 2. **Serving flash on our own lane is ~1.8× Z.ai retail** for the same
    tokens at any volume — the flash plans compete on agents and convenience,
    not on token price.
-3. **The full GLM-5.3 B200 node beats the official API but not the reseller
-   band.** $0.255/1M blended at full utilization vs Z.ai $0.315 and Pearl
-   $0.052. Needs 81% utilization to beat Z.ai; cannot beat Pearl at all.
-4. **The cache-read rate is the whole game.** With a 173:1 input-heavy,
+3. **The SE B200 DCP2 GLM-5.3 lane beats the official API but not the
+   reseller band.** $0.255/1M blended at full utilization vs Z.ai $0.315
+   and Pearl $0.052. Needs 81% utilization to beat Z.ai; cannot beat Pearl.
+4. **The OH B200 DCP8 lane never beats even the official API.** $0.572/1M at
+   full utilization, underwater at any hit rate above 75%. DCP8's 26M-token
+   KV pool never exceeded 11.9% occupancy; the 2.25× price premium bought
+   capacity that was never used.
+5. **The cache-read rate is the whole game.** With a 173:1 input-heavy,
    97%-cached workload, a provider's cache-read price sets its cost;
    fresh-input price is noise.
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Measured node lanes and workload shapes. Sources and dates per entry; assumed values are flagged.",
+  "_comment": "Measured GLM-5.3 node lanes and the agent workload. Sources and dates per entry; assumed values are flagged. All graphs in this repo are GLM (plans: glm53-flash; node: full glm-5.3).",
   "workloads": {
     "agent": {
       "note": "measured from vLLM /metrics cumulative counters on live jobs, Dec 16 2026: 173:1 in:out, 97-98% prefix-cache hit",
@@ -26,11 +26,12 @@
       "throughput_note": "decode 310 tok/s is the measured C4 median from the Nov 11 runtime comparison; prefill 3,000 tok/s is ASSUMED (unmeasured); prefill rate barely moves serving cost while the workload stays input-cache-dominated",
       "measured": false
     },
-    "b300_kimi_or": {
-      "price_per_hr": 67.68,
-      "price_note": "Hyper spot Oregon b300 x8 list, Dec 17 2026",
-      "capacity_note": "no measured serving run; kimi_k31_pro node economics are projections",
-      "measured": false
+    "oh_b200_dcp8": {
+      "price_per_hr": 83.44,
+      "price_note": "Hyper spot us-east-2 paid rate, Dec 16 2026 (list $83.60)",
+      "capacity_note": "measured on job d49fde6c Dec 16: 26.06M KV tokens, peak gen ~1,000 tok/s, peak prefill 14,746 tok/s; same agent workload shape",
+      "serving_in_per_hr": 145000000,
+      "measured": true
     }
   }
 }
