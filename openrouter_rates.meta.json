@@ -1,0 +1,14 @@
+{
+  "fetched": "2026-12-17T09:14:14.675045+00:00",
+  "source": "openrouter.ai/api/v1/models/<model>/endpoints",
+  "kept": 138,
+  "dropped": 7,
+  "dropped_detail": [
+    "Crusoe z-ai/glm-5.3 ctx=786432",
+    "Featherless moonshotai/kimi-k3.1-pro ctx=262144",
+    "Featherless z-ai/glm-5.3 ctx=262144",
+    "Inworld z-ai/glm-5.3-flash ctx=524288",
+    "Io Net moonshotai/kimi-k3.1-pro ctx=600000",
+    "Wafer moonshotai/kimi-k3.1-pro ctx=770000"
+  ]
+}

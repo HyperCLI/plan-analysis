@@ -1,0 +1,36 @@
+{
+  "_comment": "Measured node lanes and workload shapes. Sources and dates per entry; assumed values are flagged.",
+  "workloads": {
+    "agent": {
+      "note": "measured from vLLM /metrics cumulative counters on live jobs, Dec 16 2026: 173:1 in:out, 97-98% prefix-cache hit",
+      "in_per_hr": 145000000,
+      "cache_hit_rate": 0.97,
+      "out_per_hr": 748000,
+      "in_frac": 0.994,
+      "out_frac": 0.006
+    }
+  },
+  "nodes": {
+    "b200_glm53_se": {
+      "price_per_hr": 37.121,
+      "price_note": "Hyper spot eu-north-1b paid rate, Dec 16 2026 (list was $46.34)",
+      "capacity_note": "measured on job 96089444 Dec 16: 7.05M KV tokens, peak gen 1,051 tok/s, peak prefill 14,746 tok/s",
+      "serving_in_per_hr": 145000000,
+      "measured": true
+    },
+    "flash_rtx4": {
+      "price_per_hr": 7.87,
+      "price_note": "Hyper spot rtxpro6000 x4 fi, Dec 17 2026; the measured benchmark lane was oh at $16.35/hr",
+      "decode_tok_s_c4": 310,
+      "prefill_fresh_tok_s": 3000,
+      "throughput_note": "decode 310 tok/s is the measured C4 median from the Nov 11 runtime comparison; prefill 3,000 tok/s is ASSUMED (unmeasured); prefill rate barely moves serving cost while the workload stays input-cache-dominated",
+      "measured": false
+    },
+    "b300_kimi_or": {
+      "price_per_hr": 67.68,
+      "price_note": "Hyper spot Oregon b300 x8 list, Dec 17 2026",
+      "capacity_note": "no measured serving run; kimi_k31_pro node economics are projections",
+      "measured": false
+    }
+  }
+}

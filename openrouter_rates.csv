@@ -1,0 +1,139 @@
+model,provider,tag,context,in_per_m,cache_per_m,out_per_m
+z-ai/glm-5.3-flash,Fireworks,fireworks/spot/flex,1048576,0.0375,0.0075,0.125
+z-ai/glm-5.3-flash,Wafer,wafer/us,1048576,0.041999999999999996,0.041,0.184
+z-ai/glm-5.3-flash,Pareto Inference,pareto-inference/nvfp4,1048576,0.0585,0.015600000000000001,0.235
+z-ai/glm-5.3-flash,Wafer,wafer/nvfp4,1048576,0.065,0.064,0.24
+z-ai/glm-5.3-flash,Pearl Research,pearl-research/fp4,1048576,0.07,0.015,0.24
+z-ai/glm-5.3-flash,Relace,relace/fp4,1048576,0.07,0.03,0.25
+z-ai/glm-5.3-flash,Cohere,cohere/nvfp4,1048576,0.074,0.02,0.24
+z-ai/glm-5.3-flash,Fireworks,fireworks/spot,1048576,0.075,0.015,0.25
+z-ai/glm-5.3-flash,Fireworks,fireworks/flex,1048576,0.075,0.015,0.25
+z-ai/glm-5.3-flash,KT,kt,1048576,0.075,0.015,0.25
+z-ai/glm-5.3-flash,Near AI,near-ai/fp8,1048576,0.08,0.012,0.5
+z-ai/glm-5.3-flash,Hyperbolic,hyperbolic/bf16,1048576,0.08499999999999999,0.016,0.29
+z-ai/glm-5.3-flash,DigitalOcean,digitalocean,1048576,0.0975,0.0195,0.325
+z-ai/glm-5.3-flash,Doubleword,doubleword/fp4,1048576,0.09999999999999999,0.018,0.33999999999999997
+z-ai/glm-5.3-flash,SiliconFlow,siliconflow/fp8,1048576,0.09999999999999999,0.03,0.39999999999999997
+z-ai/glm-5.3-flash,Particle AI,particle-ai/nvfp4/us,1048576,0.11,0.02,0.6
+z-ai/glm-5.3-flash,Fireworks,fireworks/us/spot,1048576,0.11249999999999999,0.0225,0.375
+z-ai/glm-5.3-flash,BaseTen,baseten/fp8,1048576,0.11549999999999999,0.0231,0.385
+z-ai/glm-5.3-flash,CoreWeave,coreweave/nvfp4,1048576,0.12,0.02,0.38
+z-ai/glm-5.3-flash,River,river,1048576,0.12,0.024,0.39999999999999997
+z-ai/glm-5.3-flash,Crusoe,crusoe/fp4,1048576,0.12,0.024,0.39999999999999997
+z-ai/glm-5.3-flash,InferenceNet,inference-net/us,1048576,0.13,0.026000000000000002,0.39999999999999997
+z-ai/glm-5.3-flash,InferenceNet,inference-net/fp4,1048576,0.13,0.026000000000000002,0.39999999999999997
+z-ai/glm-5.3-flash,Inceptron,inceptron/fp8,1048576,0.13,0.03,0.5
+z-ai/glm-5.3-flash,Makora,makora/fp4,1048576,0.14,0.024,0.29
+z-ai/glm-5.3-flash,ModelRun,modelrun/fp4,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Baidu,baidu/fp8,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Mistral,mistral/fp8,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Nebius,nebius/fp4,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Modal,modal/fp4,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Fireworks,fireworks,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Friendli,friendli,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Together,together,1048575,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Parasail,parasail/fp8,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,DeepInfra,deepinfra/fp4,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Z.AI,z-ai/fp8,1048576,0.15,0.03,0.5
+z-ai/glm-5.3-flash,Sail Research,sail-research/us,1048576,0.175,0.0225,0.625
+z-ai/glm-5.3-flash,Sail Research,sail-research/fp4,1048576,0.175,0.0225,0.625
+z-ai/glm-5.3-flash,Together,together/us,1048575,0.1875,0.0375,0.625
+z-ai/glm-5.3-flash,Parasail,parasail/fast,1048576,0.1875,0.0375,0.625
+z-ai/glm-5.3-flash,Fireworks,fireworks/us,1048576,0.22499999999999998,0.045,0.75
+z-ai/glm-5.3-flash,Reka,reka,1048576,0.22499999999999998,0.045,0.75
+z-ai/glm-5.3-flash,Morph,morph/turbo,1048576,0.39499999999999996,0.079,1.2950000000000002
+z-ai/glm-5.3-flash,Particle AI,particle-ai/nvfp4/fast,1048576,0.39999999999999997,0.08,1.3
+z-ai/glm-5.3,Wafer,wafer/us,1048576,0.0697,0.0689,1.4
+z-ai/glm-5.3,Relace,relace/fp4,1048576,0.0698,0.0703,1.32
+z-ai/glm-5.3,Wafer,wafer/fp4,1048576,0.179,0.17800000000000002,1.4
+z-ai/glm-5.3,AkashML,akashml/fp4,1048576,0.19,0.19,4.4
+z-ai/glm-5.3,InferenceNet,inference-net/us,1048576,0.32,0.08499999999999999,2.8
+z-ai/glm-5.3,InferenceNet,inference-net/fp4,1048576,0.32,0.08499999999999999,2.8
+z-ai/glm-5.3,Fireworks,fireworks/spot/flex,1048576,0.35,0.065,1.1
+z-ai/glm-5.3,Doubleword,doubleword/nvfp4/eu,1048576,0.44999999999999996,0.0675,1.75
+z-ai/glm-5.3,Doubleword,doubleword/nvfp4,1048576,0.44999999999999996,0.0675,1.75
+z-ai/glm-5.3,DeepInfra,deepinfra/fp4/flex,1048576,0.44999999999999996,0.09999999999999999,2.0
+z-ai/glm-5.3,Nex AGI,nex-agi/fp8,1024000,0.49,0.091,1.54
+z-ai/glm-5.3,Pearl Research,pearl-research/fp4,1048576,0.5,0.03,1.5
+z-ai/glm-5.3,Cohere,cohere/nvfp4,1048576,0.5,0.09999999999999999,3.5
+z-ai/glm-5.3,Cloudflare,cloudflare,1048576,0.56,0.10400000000000001,1.76
+z-ai/glm-5.3,Decart,decart/fp4,1048576,0.56,0.09999999999999999,1.7799999999999998
+z-ai/glm-5.3,DeepInfra,deepinfra/fp4,1048576,0.5625,0.125,2.5
+z-ai/glm-5.3,ModelRun,modelrun/fp4,1048576,0.6,0.09999999999999999,1.7999999999999998
+z-ai/glm-5.3,Tenstorrent,tenstorrent/fp8,1044480,0.6,0.14,2.5
+z-ai/glm-5.3,Ionstream,ionstream/nvfp4,1048576,0.65,0.13,2.35
+z-ai/glm-5.3,SiliconFlow,siliconflow/fp8,1048576,0.7,0.13,1.9
+z-ai/glm-5.3,Fireworks,fireworks/flex,1048576,0.7,0.13,2.2
+z-ai/glm-5.3,Fireworks,fireworks/spot,1048576,0.7,0.13,2.2
+z-ai/glm-5.3,CoreWeave,coreweave/nvfp4,1048576,0.75,0.19,3.0
+z-ai/glm-5.3,Sail Research,sail-research/us,1048576,0.75,0.12,3.0
+z-ai/glm-5.3,Reka,reka,1048576,0.75,0.15,3.0
+z-ai/glm-5.3,Inceptron,inceptron/fp4,1048576,0.7999999999999999,0.0974,2.665
+z-ai/glm-5.3,DigitalOcean,digitalocean,1048576,0.9099999999999999,0.16899999999999998,2.8600000000000003
+z-ai/glm-5.3,Makora,makora/fp4,1048576,1.0,0.26,1.7999999999999998
+z-ai/glm-5.3,Fireworks,fireworks/us/spot,1048576,1.0499999999999998,0.195,3.3000000000000003
+z-ai/glm-5.3,Sail Research,sail-research/fp8,1048576,1.0499999999999998,0.16799999999999998,4.199999999999999
+z-ai/glm-5.3,BaseTen,baseten/fp4/us,1048576,1.078,0.10779999999999999,3.388
+z-ai/glm-5.3,BaseTen,baseten/fp4,1048576,1.078,0.10779999999999999,3.388
+z-ai/glm-5.3,Alibaba,alibaba,1000000,1.19,0.238,3.74
+z-ai/glm-5.3,Together,together,1048575,1.26,0.234,3.9600000000000004
+z-ai/glm-5.3,Friendli,friendli,1048576,1.26,0.234,3.9600000000000004
+z-ai/glm-5.3,SambaNova,sambanova,1048576,1.4,0.07,4.4
+z-ai/glm-5.3,Mistral,mistral/zdr,1048576,1.4,0.14,4.4
+z-ai/glm-5.3,Nebius,nebius/fp4,1048576,1.4,0.26,4.4
+z-ai/glm-5.3,Parasail,parasail/fp4,1048576,1.4,0.26,4.4
+z-ai/glm-5.3,Modal,modal,1048576,1.4,0.26,4.4
+z-ai/glm-5.3,Fireworks,fireworks,1048576,1.4,0.26,4.4
+z-ai/glm-5.3,Z.AI,z-ai/fp8,1048576,1.4,0.26,4.4
+z-ai/glm-5.3,Mistral,mistral/nvfp4/eu,1048576,1.54,0.154,4.84
+z-ai/glm-5.3,Together,together/us,1048575,1.575,0.2925,4.95
+z-ai/glm-5.3,BaseTen,baseten/us/fast,1048576,1.617,0.1617,5.082
+z-ai/glm-5.3,BaseTen,baseten/fast,1048576,1.617,0.1617,5.082
+z-ai/glm-5.3,Amazon Bedrock,amazon-bedrock/us-east-1,1048576,1.68,0.312,5.28
+z-ai/glm-5.3,Alibaba,alibaba/prime,1000000,1.68,0.33599999999999997,5.28
+z-ai/glm-5.3,Doubleword,doubleword/eu/fast,1048576,2.0999999999999996,0.21,6.6000000000000005
+z-ai/glm-5.3,Doubleword,doubleword/fast,1048576,2.0999999999999996,0.21,6.6000000000000005
+z-ai/glm-5.3,Parasail,parasail/fast,1048576,2.0999999999999996,0.26,6.6000000000000005
+z-ai/glm-5.3,Fireworks,fireworks/fast,1048576,2.0999999999999996,0.39,6.6000000000000005
+moonshotai/kimi-k3.1-pro,Relace,relace/prime,1048576,0.1966,0.19,8.0
+moonshotai/kimi-k3.1-pro,KT,kt,1048576,0.3,0.15,8.0
+moonshotai/kimi-k3.1-pro,Pareto Inference,pareto-inference/mxfp4,1048576,0.39999999999999997,0.14,7.0
+moonshotai/kimi-k3.1-pro,Fireworks,fireworks/spot,1048576,1.0,0.09999999999999999,5.0
+moonshotai/kimi-k3.1-pro,Sail Research,sail-research/fp4/us,1048576,1.2,0.09999999999999999,9.35
+moonshotai/kimi-k3.1-pro,Sail Research,sail-research/fp4,1048576,1.2,0.09999999999999999,9.35
+moonshotai/kimi-k3.1-pro,Fireworks,fireworks/us/spot,1048576,1.25,0.125,6.25
+moonshotai/kimi-k3.1-pro,InferenceNet,inference-net/mxfp4,1048576,1.35,0.135,6.75
+moonshotai/kimi-k3.1-pro,InferenceNet,inference-net/mxfp4/us,1048576,1.35,0.135,6.75
+moonshotai/kimi-k3.1-pro,Nex AGI,nex-agi/mxfp4,1048576,1.4,0.14,7.0
+moonshotai/kimi-k3.1-pro,Doubleword,doubleword/mxfp4/eu,1048576,1.4500000000000002,0.145,7.25
+moonshotai/kimi-k3.1-pro,Doubleword,doubleword/mxfp4,1048576,1.4500000000000002,0.145,7.25
+moonshotai/kimi-k3.1-pro,Relace,relace/fp4,1048576,1.5,0.19999999999999998,8.0
+moonshotai/kimi-k3.1-pro,PrimaLabs,primalabs/mxfp4,1048576,1.5,0.19999999999999998,9.0
+moonshotai/kimi-k3.1-pro,Particle AI,particle-ai/mxfp4,1048576,1.519,0.15200000000000002,7.596
+moonshotai/kimi-k3.1-pro,Morph,morph/fp8,1048576,1.643,0.206,10.751
+moonshotai/kimi-k3.1-pro,AkashML,akashml/fp4,1048576,1.75,0.18,10.0
+moonshotai/kimi-k3.1-pro,DeepInfra,deepinfra/bf16,1048576,1.9,0.19,9.5
+moonshotai/kimi-k3.1-pro,DigitalOcean,digitalocean,1048576,1.9,0.19,9.5
+moonshotai/kimi-k3.1-pro,Makora,makora,1048576,2.0,0.19999999999999998,9.49
+moonshotai/kimi-k3.1-pro,Inferact vLLM,inferact-vllm/openrouter,1048576,2.0,0.25,10.0
+moonshotai/kimi-k3.1-pro,Inferact vLLM,inferact-vllm,1048576,2.0,0.25,10.0
+moonshotai/kimi-k3.1-pro,Reka,reka,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Nebius,nebius/fp4,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,River,river,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Fireworks,fireworks,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,InferenceNet,inference-net/us/fast,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,InferenceNet,inference-net/fast,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Parasail,parasail/fp4,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Modal,modal/mxfp4,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,BaseTen,baseten/fp8,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Together,together,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Moonshot AI,moonshotai/mxfp4,1048576,2.0,0.19999999999999998,10.0
+moonshotai/kimi-k3.1-pro,Azure,azure,1048576,2.3,0.22999999999999998,11.5
+moonshotai/kimi-k3.1-pro,Alibaba,alibaba,1048576,2.3,0.22999999999999998,11.5
+moonshotai/kimi-k3.1-pro,Fireworks,fireworks/us,1048576,2.5,0.25,12.5
+moonshotai/kimi-k3.1-pro,Particle AI,particle-ai/mxfp4/fast,1048576,2.769,0.185,12.251
+moonshotai/kimi-k3.1-pro,PrimaLabs,primalabs/fast,1048576,3.0,0.22999999999999998,13.0
+moonshotai/kimi-k3.1-pro,Amazon Bedrock,amazon-bedrock/us-east-2,1048576,4.0,0.19999999999999998,20.0
+moonshotai/kimi-k3.1-pro,Moonshot AI,moonshotai/highspeed,1048576,4.0,0.19999999999999998,20.0
+moonshotai/kimi-k3.1-pro,Amazon Bedrock,amazon-bedrock/us-east-1,1048576,4.4,0.22,22.0
+moonshotai/kimi-k3.1-pro,Alibaba,alibaba/prime,1048576,4.6,0.22999999999999998,23.0

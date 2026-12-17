@@ -1,131 +1,157 @@
 # HyperCLI Plan Analysis
 
-HyperCLI plan tiers versus à-la-carte API pricing: what the tokens in each
-plan would cost on OpenRouter, what our own GPU nodes cost to run, and where
-the break-evens sit. Everything here is measured or source-cited; assumptions
-are stated per chart.
+What HyperCLI's subscription plans cost us to serve, what the same tokens
+cost on the open API market, and exactly where we end up **underwater** —
+paying more to serve than the cheapest provider would charge. Every chart
+marks the underwater region explicitly in red/orange.
 
-Generated December 16–17, 2026 from live Hyper jobs, the OpenRouter endpoint
-registry, and `hypercli-mono/pulumi/pulumi-agents-k8s/plans.yaml`.
+Rates are fetched live from OpenRouter; node prices and throughput come from
+measured Hyper jobs. Dates and assumptions are stated per input.
 
-## Contents
+## Scripts
 
-| File | What it does |
-|---|---|
-| `plan_vs_openrouter.py` | HyperCLI plan tiers vs OpenRouter cost at 25/50/75/100% of each plan's daily token budget |
-| `pricing.py` | Multi-provider $/hr calculator for a measured workload, node cost included, with charts |
-| `providers.json` | All provider rates, workload profiles, and node costs (the single input file) |
-| `cache_vs_api.py` | Live-tool: scrapes a running job's vLLM counters and finds the cache-hit break-even vs an API |
-| `compare_rates.py` | Live-tool: cumulative token counters off a running job → effective $/1M rates |
-| `*.png` / `*.dat` / `*.gp` | Generated charts and their gnuplot sources |
+| Script | Calculates | Inputs | Output |
+|---|---|---|---|
+| `fetch_rates.py` | Live per-endpoint pricing for the three relevant models, filtered to ≥1M context | OpenRouter endpoint API | `openrouter_rates.csv`, `openrouter_rates.meta.json` |
+| `plan_vs_openrouter.py` | Solo/Team monthly tokens vs OpenRouter cost and vs our serving cost, swept over TPD usage | CSV + `nodes.json` | `plan_vs_openrouter.png`, table |
+| `serving_cost.py` | Standalone flash-lane cost to serve Free/Solo/Team at 25–100% TPD, with break-even usage | `nodes.json` | table |
+| `node_underwater.py` | B200 GLM-5.3 node vs providers as a function of *their* cache hit rate and *our* utilization | CSV + `nodes.json` | `<node>_hitrate.png`, `<node>_utilization.png`, table |
+| `cache_vs_api.py` | Live: scrapes a running job's vLLM counters, finds the cache-hit break-even vs one API | a live job ID | table |
+| `compare_rates.py` | Live: cumulative counters off a running job → effective $/1M in/out | a live job ID | table |
 
-Regenerate everything with:
+Regenerate the static charts:
 
 ```bash
-python3 pricing.py                  # both model families
-python3 plan_vs_openrouter.py       # plan tiers vs OpenRouter
-python3 cache_vs_api.py <job-id> <price-per-hr>   # against a live job
+python3 fetch_rates.py            # refresh rates (needs network)
+python3 plan_vs_openrouter.py
+python3 node_underwater.py
+python3 serving_cost.py
 ```
 
-## The plans (contract 2026-08)
+Against a live job:
 
-From `plans.yaml`; TPD is the pooled UTC-day token budget.
+```bash
+python3 cache_vs_api.py <job-id> <price-per-hour> [api-in api-cached api-out]
+python3 compare_rates.py <job-id>
+```
 
-| Plan | $/mo | TPD | TPM | RPM | Agents | Primary model |
-|---|---:|---:|---:|---:|---:|---|
-| Free | 0 | 1M | 10K | 25 | 0 | glm53-flash |
-| Solo | 39 | 50M | 750K | 50 | 1 | glm53-flash |
-| Team | 79 | 100M | 2M | 100 | 3 | glm53-flash |
-| Pro | 149 | 250M | 5M | 300 | 3 | kimi-k31-pro |
+## Inputs
+
+**`openrouter_rates.csv`** — one row per provider endpoint: `model, provider,
+tag, context, in_per_m, cache_per_m, out_per_m`. Only endpoints with
+≥1,000,000-token context are kept; smaller listings (Featherless 262K,
+Crusoe 786K, Kimi's Wafer 770K, …) are dropped and listed in the meta file.
+Fetched Dec 17 2026; re-run `fetch_rates.py` to refresh.
+
+**`nodes.json`** — the measured lanes and the workload shape:
+
+- `workloads.agent`: 145M input tok/hr, 97% prefix-cache hit, 748K output
+  tok/hr (173:1 in:out). Measured from vLLM `/metrics` on live GLM-5.3 jobs,
+  Dec 16 2026. The 97% hit rate is assumed to hold on the API side too —
+  the most favorable assumption for the API.
+- `nodes.b200_glm53_se`: $37.121/hr (Hyper spot eu-north-1b paid rate,
+  Dec 16; list was $46.34). Measured: 7.05M KV tokens, 1,051 tok/s peak decode.
+- `nodes.flash_rtx4`: $7.87/hr (rtxpro6000 ×4, Hyper spot fi, Dec 17). Decode
+  310 tok/s is the measured C4 median from the Nov 11 runtime comparison;
+  fresh-prefill 3,000 tok/s is **assumed** (unmeasured).
+- `nodes.b300_kimi_or`: $67.68/hr list; no measured serving run.
 
 ## Workload model
 
-All API-cost projections use the shape measured on our production B200 nodes
-(GLM-5.3, agent traffic, December 2026):
+Every API-cost number uses the same shape:
 
-- **173:1 input:output ratio** — long agent contexts re-sent per turn
-- **97% prefix-cache hit rate** — assumed for the API side as well (their
-  best case; multi-tenant cache pressure makes real hit rates lower)
-- Total tokens = plan TPD × usage fraction × 30-day month
+```
+cost = in × (1 − hit) × rate_in  +  in × hit × rate_cache  +  out × rate_out
+```
 
-## Finding 1: what plan tokens cost on OpenRouter
+with `in`/`out` split 99.4% / 0.6% of total tokens and `hit = 97%`. Because
+the workload is 173:1 input-heavy and 97% cached, the **cache-read rate
+dominates every provider's cost** — fresh-input price barely matters.
 
-Cost of each plan's monthly token budget at OpenRouter rates
-(`plan_vs_openrouter.png`):
+## Plans analyzed (contract 2026-08, glm53-flash)
 
-| Plan | Usage | Tokens/mo | Official API | Cheapest endpoint | Median endpoint | Plan price |
-|---|---:|---:|---:|---:|---:|---:|
-| Solo | 25% | 375M | $13.65 | $3.41 | $6.82 | **$39** |
-| Solo | 100% | 1.5B | $54.60 | $13.65 | $27.30 | **$39** |
-| Team | 50% | 1.5B | $54.60 | $13.65 | $27.30 | **$79** |
-| Team | 100% | 3.0B | $109.20 | $27.30 | $54.60 | **$79** |
-| Pro | 25% | 1.875B | $585.89 | $444.48 | $424.77 | **$149** |
-| Pro | 100% | 7.5B | $2,343.57 | $1,777.93 | $1,699.09 | **$149** |
+From `hypercli-mono/pulumi/pulumi-agents-k8s/plans.yaml`. The Pro plan is
+deliberately excluded: it serves kimi-k31-pro, a different model with
+~10× the per-token cost, and would dominate every chart.
 
-Read:
+| Plan | $/mo | TPD | TPM | Agents |
+|---|---:|---:|---:|---:|
+| Free | 0 | 1M | 10K | 0 |
+| Solo | 39 | 50M | 750K | 1 |
+| Team | 79 | 100M | 2M | 3 |
 
-- **Solo/Team (glm53-flash)**: the plan is cheaper than the official Z.ai API
-  at 100% usage ($39 vs $54.60; $79 vs $109.20) but pricier than the cheapest
-  subsidized endpoints ($13.65/$27.30 at 100%). Flash model API rates are so
-  low that these tiers compete on convenience and agents, not raw tokens.
-- **Pro (kimi-k31-pro)**: at full TPD the plan delivers $1,700–2,340 of
-  OpenRouter-equivalent tokens for $149 — a 11–16× token subsidy. The Pro
-  tier's binding constraints are TPM/RPM and the 3-agent cap, not the TPD;
-  a subscriber who actually consumed 250M tokens/day of Kimi would cost us
-  far more on any API than the subscription brings in.
+30-day month; the plan duration is 32 days (+6.7% tokens).
 
-## Finding 2: our node economics (GLM-5.3, 8× B200)
+## How to read the shaded regions
 
-Measured on Hyper spot jobs, December 16 2026 (`pricing.py`,
-`glm53_agent_*.png`). Workload: 145M in/hr, 97% cached, 748K out/hr.
+**`plan_vs_openrouter.png`** — one panel per plan, x = fraction of the
+plan's daily token budget actually used.
 
-| Lane | $/hr | Notes |
-|---|---:|---|
-| SE B200 DCP2 (paid rate, eu-north-1b) | $37.12 | 7.05M KV tokens, 1,051 tok/s peak |
-| OH B200 DCP8 (paid rate) | $83.44 | 26.06M KV tokens, ~1,000 tok/s |
-| SE RTX PRO 6000 DCP4 24GiB | $19.26 | 3.27M KV tokens, 241 tok/s |
-| Z.ai direct API @97% hit | $45.00 | for the same hourly volume |
-| Cheapest GLM-5.3 OpenRouter endpoints | $17–22 | Cloudflare/BaseTen/Fireworks |
+- Black line: what it costs **us** to serve that many tokens standalone on
+  the flash lane, assuming perfect on-demand scheduling (node runs only while
+  there is work; node-hours = decode time + fresh-prefill time).
+- Blue / orange / purple: what the same tokens cost on the official Z.ai
+  API / cheapest OpenRouter endpoint / median endpoint.
+- Dark-red horizontal: the plan price.
+- **Red wedge = underwater**: usage levels where our serving cost exceeds
+  the plan price. Both Solo and Team go underwater above **~41% of TPD**.
+  At 100% usage Solo costs $96/mo to serve against $39 revenue, Team
+  $192 against $79.
+- Note the black line is above the blue line at *every* usage level: serving
+  flash ourselves on this lane costs ~1.8× Z.ai's own retail price for the
+  same tokens. The plan is viable only below the break-even usage, or with
+  subscriber pooling that raises aggregate decode efficiency (standalone C4
+  decode is a pessimistic floor; our B200 lane went from ~200 tok/s at C8
+  to 1,051 at C17).
 
-- The SE DCP2 node beats Z.ai direct by ~1.2× even granting the API a warm
-  cache. Break-even cache-hit rate for the node: ~95–102% — i.e. the node
-  wins outright unless the API's cache is near-perfect.
-- DCP2 beat DCP8 on throughput at 44% of the price; DCP8's 26M-token KV pool
-  peaked at 11.9% occupancy.
-- Against the $17–22/hr reseller band we are 1.7–2.2× pricier; the product
-  argument there is the uncensored checkpoint, cache sovereignty, and
-  sustained 145M tok/hr with zero preemption.
+**`<node>_hitrate.png`** — x = the API provider's cache hit rate, y = $/hr
+for our measured 145M-in/748K-out workload. Black = our node; provider
+curves fall as their cache warms. Shaded where a provider is cheaper than
+the node:
 
-## Finding 3: Kimi K3.1 Pro node lane (8× B300)
+- vs the official Z.ai API: **never** underwater — Z.ai bottoms at ~$41/hr
+  at a perfect cache, above our $37.12.
+- vs Pearl Research (cheapest): underwater once their hit rate exceeds
+  **54%**.
+- vs Wafer (median): underwater at **every** hit rate.
 
-`kimi_k31_pro_agent_*.png`; node = Oregon B300 ×8 list spot $67.68/hr.
-Same workload shape: 145M in/hr, 97% cached, 748K out/hr.
+The vertical marker is our measured 97%: at real-world hit rates we beat
+the official API but lose to the cheap reseller band.
 
-- Moonshot official API for the same volume: ~$95/hr — the B300 node is
-  ~1.4× cheaper than the model provider's own API.
-- Cheapest OpenRouter endpoint (Relace): ~$50/hr — cheaper than the node,
-  but 770K context and reseller terms.
-- Break-even hit rate vs Moonshot official: 88%. At our observed 97% hit
-  rates the node wins; below 88% the API wins.
+**`<node>_utilization.png`** — x = our node's utilization, y = $/1M blended
+tokens. Our cost per token falls as the node fills; API $/1M is flat.
+Shaded where we exceed the official API:
 
-## Data sources and caveats
+- to match Z.ai's $0.315/1M the node must run at **81% utilization**;
+- to match Pearl's $0.052/1M would need **494% utilization — impossible**
+  on this hardware at this price.
 
-- **OpenRouter rates**: live endpoint registry,
-  `openrouter.ai/api/v1/models/{model}/endpoints`, read Dec 16–17 2026.
-  Only ≥1M-context endpoints are compared (the workload needs 1M windows;
-  Wafer's Kimi listing at 770K is included with that caveat noted).
-- **Plan catalog**: `hypercli-mono` `plans.yaml`, contract version 2026-08.
-  A 30-day month is assumed; plan duration is 32 days, which would shift
-  token volumes ~6.7% upward.
-- **Workload shape**: measured from vLLM `/metrics` cumulative counters on
-  live Hyper jobs (prefix-cache queries/hits, prompt/generation totals).
-  The 97% API hit rate is an assumption — the most favorable one for the
-  API side.
-- **Node prices**: Hyper spot rates at launch time; spot moves. AWS raw
-  spot for `p6-b200.48xlarge` ran ~$34.56/hr in eu-north-1 at the same
-  moment, so the $37.12 SE rate was ~7% over raw AWS spot.
-- Reseller endpoints in the $11–22 band are spot/subsidized and carry no
-  cache-residency SLA; treat their rates as floors, not comparable offers.
+## Findings
+
+1. **Solo/Team break even at ~41% TPD usage** on a standalone flash lane;
+   beyond that the subscription loses money on tokens.
+2. **Serving flash on our own lane is ~1.8× Z.ai retail** for the same
+   tokens at any volume — the flash plans compete on agents and convenience,
+   not on token price.
+3. **The full GLM-5.3 B200 node beats the official API but not the reseller
+   band.** $0.255/1M blended at full utilization vs Z.ai $0.315 and Pearl
+   $0.052. Needs 81% utilization to beat Z.ai; cannot beat Pearl at all.
+4. **The cache-read rate is the whole game.** With a 173:1 input-heavy,
+   97%-cached workload, a provider's cache-read price sets its cost;
+   fresh-input price is noise.
+
+## Caveats
+
+- OpenRouter reseller rates in the cheap band are spot/subsidized with no
+   cache-residency SLA; treat them as floors, not comparable offers.
+- The API side is granted our 97% hit rate. On a shared tier it will be
+   lower, which moves every provider line up and shrinks the underwater
+   regions.
+- Standalone flash serving cost is a pessimistic floor (C4 decode, single
+   subscriber). Pooling subscribers raises aggregate throughput and lowers
+   per-token cost; it does not change the node-hours needed for a given
+   token volume, only the idle waste.
+- Node prices are Hyper spot at the stated dates; spot moves.
 
 ## License
 
