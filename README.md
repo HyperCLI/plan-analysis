@@ -15,17 +15,19 @@ measured Hyper jobs. Dates and assumptions are stated per input.
 | `fetch_rates.py` | Live per-endpoint pricing for the three relevant models, filtered to ≥1M context | OpenRouter endpoint API | `openrouter_rates.csv`, `openrouter_rates.meta.json` |
 | `plan_vs_openrouter.py` | Solo/Team monthly tokens vs OpenRouter cost and vs our serving cost, swept over TPD usage | CSV + `nodes.json` | `plan_vs_openrouter.png`, table |
 | `serving_cost.py` | Standalone flash-lane cost to serve Free/Solo/Team at 25–100% TPD, with break-even usage | `nodes.json` | table |
-| `node_underwater.py` | B200 GLM-5.3 node vs providers as a function of *their* cache hit rate and *our* utilization | CSV + `nodes.json` | `<node>_hitrate.png`, `<node>_utilization.png`, table |
+| `node_underwater.py` | B200 GLM-5.3 node vs providers as a function of *their* cache hit rate and *our* utilization (x-axes in percent) | CSV + `nodes.json` | `<node>_hitrate.png`, `<node>_utilization.png`, table |
 | `cache_vs_api.py` | Live: scrapes a running job's vLLM counters, finds the cache-hit break-even vs one API | a live job ID | table |
 | `compare_rates.py` | Live: cumulative counters off a running job → effective $/1M in/out | a live job ID | table |
+| `charts.py` | Matplotlib rendering shared by the chart scripts (shading, labels, percent axes) | computed arrays | PNGs |
 
-Regenerate the static charts:
+Pure Python — no gnuplot or other plotting binary. Install and regenerate:
 
 ```bash
-python3 fetch_rates.py            # refresh rates (needs network)
-python3 plan_vs_openrouter.py
-python3 node_underwater.py
-python3 serving_cost.py
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python fetch_rates.py            # refresh rates (needs network)
+.venv/bin/python plan_vs_openrouter.py
+.venv/bin/python node_underwater.py
+.venv/bin/python serving_cost.py
 ```
 
 Against a live job:
@@ -84,8 +86,8 @@ deliberately excluded: it serves kimi-k31-pro, a different model with
 
 ## How to read the shaded regions
 
-**`plan_vs_openrouter.png`** — one panel per plan, x = fraction of the
-plan's daily token budget actually used.
+**`plan_vs_openrouter.png`** — one panel per plan, x = percent of the
+plan's daily token budget actually used (0–130%).
 
 - Black line: what it costs **us** to serve that many tokens standalone on
   the flash lane, assuming perfect on-demand scheduling (node runs only while
@@ -104,7 +106,7 @@ plan's daily token budget actually used.
   decode is a pessimistic floor; our B200 lane went from ~200 tok/s at C8
   to 1,051 at C17).
 
-**`<node>_hitrate.png`** — x = the API provider's cache hit rate, y = $/hr
+**`<node>_hitrate.png`** — x = the API provider's cache hit rate (0–100%), y = $/hr
 for our measured 145M-in/748K-out workload. Black = our node; provider
 curves fall as their cache warms. Shaded where a provider is cheaper than
 the node:
@@ -118,7 +120,7 @@ the node:
 The vertical marker is our measured 97%: at real-world hit rates we beat
 the official API but lose to the cheap reseller band.
 
-**`<node>_utilization.png`** — x = our node's utilization, y = $/1M blended
+**`<node>_utilization.png`** — x = our node's utilization (0–100%), y = $/1M blended
 tokens. Our cost per token falls as the node fills; API $/1M is flat.
 Shaded where we exceed the official API:
 
